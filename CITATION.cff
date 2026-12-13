@@ -5,6 +5,18 @@ type: software
 version: 1.0.0
 date-released: "2026-12-13"
 license: MIT
+doi: "10.5281/zenodo.25165470"
+repository-code: "https://github.com/ihsankau/hydrotwin"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25165470"
+    description: "Software, version 1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25165469"
+    description: "Software, all versions"
+  - type: doi
+    value: "10.5281/zenodo.25165842"
+    description: "Data used and produced (HydroTwin data)"
 keywords:
   - digital twin
   - hydrological conditioning
