@@ -1,0 +1,31 @@
+{
+  "title": "HydroTwin: hidden hydraulic structures in LiDAR-derived digital twins (software for the paper)",
+  "upload_type": "software",
+  "description": "<p>Code for the paper <em>Hidden hydraulic structures in LiDAR-derived digital twins: detecting, conditioning and preserving culverts and bridges across interoperable 3D formats</em> (submitted to Environmental Modelling &amp; Software).</p><p>The pipeline builds hydrologically correct digital twins from airborne LiDAR (AHN4) and OpenStreetMap: weak labels and point-cloud segmentation (Point Transformer V3, SpUNet), DEM conditioning with a map-axis culvert repair, a spill-elevation connectivity test per culvert and bridge, an independent check against Dutch water-board records, automatic export to 3D Tiles 1.1, glTF 2.0, OpenUSD, FBX and OBJ with nine interoperability checks (including whether water still flows after conversion), an in-engine CesiumJS check, and hydro-aware adaptive simplification.</p><p>The data used and produced are archived on Zenodo as a separate dataset record (HydroTwin data), linked under Related works and cited in the paper.</p>",
+  "creators": [
+    {
+      "name": "Safi, Ihsan Ul Haq",
+      "affiliation": "Department of Computer Science, Faculty of Computing and Information Technology, King Abdulaziz University, Jeddah 21589, Saudi Arabia"
+    },
+    {
+      "name": "Shoeb, Mohd",
+      "affiliation": "Department of Earth Sciences & Geophysics, The School of Mines, King Abdulaziz University, Jeddah 21589, Saudi Arabia"
+    },
+    {
+      "name": "Haiderzai, Mohammad Daud",
+      "affiliation": "United Nations University Institute for Water, Environment, and Health (UNU-INWEH), Richmond Hill, Ontario, Canada"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "digital twin",
+    "hydrological conditioning",
+    "culverts",
+    "airborne LiDAR",
+    "point cloud segmentation",
+    "3D interoperability",
+    "OpenUSD",
+    "3D Tiles"
+  ],
+  "language": "eng"
+}

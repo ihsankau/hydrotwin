@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and this software."
+title: "HydroTwin: hidden hydraulic structures in LiDAR-derived digital twins"
+type: software
+version: 1.0.0
+date-released: "2026-12-13"
+license: MIT
+keywords:
+  - digital twin
+  - hydrological conditioning
+  - culverts
+  - airborne LiDAR
+  - point cloud segmentation
+  - 3D interoperability
+  - OpenUSD
+  - 3D Tiles
+authors:
+  - family-names: "Safi"
+    given-names: "Ihsan Ul Haq"
+    affiliation: "Department of Computer Science, Faculty of Computing and Information Technology, King Abdulaziz University, Jeddah 21589, Saudi Arabia"
+  - family-names: "Shoeb"
+    given-names: "Mohd"
+    affiliation: "Department of Earth Sciences & Geophysics, The School of Mines, King Abdulaziz University, Jeddah 21589, Saudi Arabia"
+  - family-names: "Haiderzai"
+    given-names: "Mohammad Daud"
+    affiliation: "United Nations University Institute for Water, Environment, and Health (UNU-INWEH), Richmond Hill, Ontario, Canada"
+preferred-citation:
+  type: article
+  title: "Hidden hydraulic structures in LiDAR-derived digital twins: detecting, conditioning and preserving culverts and bridges across interoperable 3D formats"
+  journal: "Environmental Modelling & Software"
+  year: 2026
+  status: submitted
+  authors:
+    - family-names: "Safi"
+      given-names: "Ihsan Ul Haq"
+    - family-names: "Shoeb"
+      given-names: "Mohd"
+    - family-names: "Haiderzai"
+      given-names: "Mohammad Daud"

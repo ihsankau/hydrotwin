@@ -1,0 +1,15 @@
+# Versions used for the paper's final runs (Python 3.13). Newer versions should work.
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+shapely>=2.0
+rasterio>=1.4
+pyproj>=3.7        # PROJ >= 9.4 with the NLGEO2018 grid, see README
+laspy[lazrs]>=2.5
+trimesh>=4.0
+pygltflib>=1.16
+usd-core>=24.0
+scikit-learn>=1.5
+pyyaml>=6.0
+matplotlib>=3.8
+playwright>=1.45   # only for the CesiumJS check
