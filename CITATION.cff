@@ -2,9 +2,18 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper and this software."
 title: "HydroTwin: hidden hydraulic structures in LiDAR-derived digital twins"
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-13"
 license: MIT
+doi: "10.5281/zenodo.25165469"
+repository-code: "https://github.com/ihsankau/hydrotwin"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25165469"
+    description: "Software, all versions (resolves to the newest release)"
+  - type: doi
+    value: "10.5281/zenodo.25165842"
+    description: "Data used and produced (HydroTwin data)"
 keywords:
   - digital twin
   - hydrological conditioning
