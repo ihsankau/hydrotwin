@@ -1,0 +1,18 @@
+#!/bin/bash
+# CPU job (data download, patches, conditioning, translation). Submit:
+#   qsub -v CMD="python scripts/prepare_ahn4.py" hpc/cpu_job.pbs
+#PBS -N hydrotwin_cpu
+#PBS -q thin
+#PBS -l select=1:ncpus=24:mem=64GB
+#PBS -l walltime=48:00:00
+#PBS -j oe
+#PBS -o /path/to/tier1_hydro_twin/logs/
+
+set -eo pipefail
+mkdir -p /path/to/tier1_hydro_twin/logs
+cd /path/to/tier1_hydro_twin
+source /app/utils/anaconda3-2024.02/etc/profile.d/conda.sh
+conda activate hydrotwin
+export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
+echo "Running: ${CMD}"
+eval "${CMD}"

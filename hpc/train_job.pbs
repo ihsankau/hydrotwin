@@ -1,0 +1,36 @@
+#!/bin/bash
+# One training run with Pointcept. Choose model, run name and seed with -v, e.g.
+#   qsub -v CFG=semseg-pt-v3m1-hydro,RUN=ptv3_seed42,SEED=42 hpc/train_job.pbs
+#   qsub -q H100 -v CFG=semseg-spunet-v1m1-hydro,RUN=spunet_seed43,SEED=43 hpc/train_job.pbs
+# If a run with the same RUN name was stopped (walltime, node failure), submitting it again RESUMES it.
+#PBS -N hydro_train
+#PBS -q A100
+#PBS -l select=1:ncpus=32:mem=64GB
+#PBS -l walltime=48:00:00
+#PBS -j oe
+#PBS -o /path/to/tier1_hydro_twin/logs/
+
+set -eo pipefail
+CFG=${CFG:-semseg-pt-v3m1-hydro}
+RUN=${RUN:-ptv3_seed42}
+SEED=${SEED:-42}
+mkdir -p /path/to/tier1_hydro_twin/logs
+source /app/utils/anaconda3-2024.02/etc/profile.d/conda.sh
+conda activate pointcept
+export PYTHONNOUSERSITE=1 WANDB_MODE=disabled
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+cd /path/to/Pointcept
+export PYTHONPATH="$PWD:/path/to/tier1_hydro_twin/hpc/stubs:${PYTHONPATH:-}"
+echo "run=$RUN cfg=$CFG seed=$SEED host=$(hostname) start=$(date)"
+python -c "import torch; assert torch.cuda.is_available(), 'No CUDA GPU'; print(torch.cuda.get_device_name(0))"
+OUT=exp/hydro_struct/$RUN
+EXTRA=""
+if [ -f "$OUT/model/model_last.pth" ]; then
+  echo "found $OUT/model/model_last.pth - resuming"
+  EXTRA="resume=True weight=$OUT/model/model_last.pth"
+fi
+python tools/train.py \
+  --config-file configs/hydro_struct/$CFG.py \
+  --num-gpus 1 \
+  --options save_path=$OUT seed=$SEED $EXTRA
+echo "end=$(date)"

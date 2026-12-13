@@ -1,0 +1,7 @@
+# Which AHN4 tiles belong to which region, and which split each WHOLE region goes to.
+# Keeping whole regions in one split means the test is on places the model has never seen.
+# Provisional: the final split is set once all 7 regions are ranked and downloaded.
+regions:
+  krimpenerwaard: {split: train, tiles: [38AZ2_12, 38AZ2_13]}
+  lopikerwaard:   {split: train, tiles: [38EN2_22, 38EN2_17, 38EN2_25, 38EN2_16]}
+  alblasserwaard: {split: val,   tiles: [38DN1_16, 38DN1_22, 38DN1_02, 38DN1_11]}

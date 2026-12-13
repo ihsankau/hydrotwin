@@ -1,0 +1,35 @@
+#!/bin/bash
+# Resumable download as a PBS job. Survives SSH disconnects completely (runs on a compute node).
+# Stops cleanly 1 hour before walltime, then resubmits itself to continue (max 10 times).
+#   qsub hpc/download.pbs
+# Only use this if hpc/test_internet.pbs shows that compute nodes can reach the internet.
+#PBS -N hydrotwin_download
+#PBS -q thin
+#PBS -l select=1:ncpus=4:mem=16GB
+#PBS -l walltime=48:00:00
+#PBS -j oe
+#PBS -o /path/to/tier1_hydro_twin/logs/
+
+set -eo pipefail
+PROJECT=/path/to/tier1_hydro_twin
+RESUBMIT=${RESUBMIT:-0}
+MAX_RESUBMIT=10
+mkdir -p "$PROJECT/logs"
+cd "$PROJECT"
+source /app/utils/anaconda3-2024.02/etc/profile.d/conda.sh
+conda activate hydrotwin
+export PYTHONPATH="$PROJECT/src:${PYTHONPATH:-}"
+
+echo "[$(date)] download job ${PBS_JOBID:-local}, resubmit #${RESUBMIT}"
+set +e
+python -m hydrotwin.data.fetch run --until-done --max-hours 47
+code=$?
+set -e
+echo "[$(date)] fetch exit code ${code}"
+
+if [ "$code" -eq 5 ] && [ "$RESUBMIT" -lt "$MAX_RESUBMIT" ]; then
+  echo "time limit reached with work left: resubmitting (#$((RESUBMIT + 1)))"
+  qsub -v RESUBMIT=$((RESUBMIT + 1)) "$PROJECT/hpc/download.pbs"
+fi
+python -m hydrotwin.data.fetch status
+exit 0

@@ -1,0 +1,20 @@
+#!/bin/bash
+# 1-minute test: can compute nodes reach the data servers?
+#   qsub hpc/test_internet.pbs      then read the .o file in logs/
+#PBS -N net_test
+#PBS -q thin
+#PBS -l select=1:ncpus=1:mem=1GB
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o /path/to/tier1_hydro_twin/logs/
+
+for url in \
+  https://geotiles.citg.tudelft.nl/ \
+  https://s3-us-west-2.amazonaws.com/usgs-lidar-public/ \
+  https://overpass-api.de/api/status ; do
+  if code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$url"); then
+    echo "OK    $code  $url"
+  else
+    echo "FAIL  ---  $url  (no connection from compute node $(hostname))"
+  fi
+done

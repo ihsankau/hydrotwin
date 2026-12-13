@@ -1,0 +1,26 @@
+# CPU environment for data prep, conditioning, translation and checks (not for training).
+# Create on the KAU HPC login node:
+#   source /app/utils/anaconda3-2024.02/etc/profile.d/conda.sh
+#   conda env create -f env/environment.yml
+name: hydrotwin
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pyproj>=3.6
+  - proj-data          # geoid grids (EGM96/EGM2008, nlgeo2018...) so datum conversion is exact
+  - pdal
+  - python-pdal
+  - laspy
+  - lazrs-python
+  - rasterio
+  - shapely
+  - geopandas
+  - pyyaml
+  - requests
+  - matplotlib
+  - nodejs>=20         # for 3d-tiles-validator and tile-converter
+  - pip
+  - pip:
+      - usd-core

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>hydrotwin CesiumJS in-engine check</title>
+<script>window.CESIUM_BASE_URL = "/rq3tools/node_modules/cesium/Build/Cesium/";</script>
+<script src="/rq3tools/node_modules/cesium/Build/Cesium/Cesium.js"></script>
+<link href="/rq3tools/node_modules/cesium/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>html, body, #c { margin: 0; width: 1280px; height: 800px; overflow: hidden; background: #fff; }</style>
+</head>
+<body>
+<div id="c"></div>
+<script>
+// Real CesiumJS (no Ion, no imagery, no terrain): only the exported tileset is in the scene.
+const viewer = new Cesium.Viewer("c", {
+  baseLayer: false, baseLayerPicker: false, geocoder: false, timeline: false, animation: false,
+  homeButton: false, sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false,
+  infoBox: false, selectionIndicator: false, terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+  contextOptions: { webgl: { preserveDrawingBuffer: true } }
+});
+const scene = viewer.scene;
+scene.globe.show = false;
+scene.skyBox.show = false;
+scene.skyAtmosphere.show = false;
+scene.sun.show = false;
+scene.moon.show = false;
+scene.fog.enabled = false;
+scene.backgroundColor = Cesium.Color.WHITE;
+let current = null;
+
+// relief shading from screen-space derivatives (glTF files carry no normals)
+const shade = new Cesium.CustomShader({
+  lightingModel: Cesium.LightingModel.UNLIT,
+  fragmentShaderText: `
+    void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+      vec3 p = fsInput.attributes.positionEC;
+      vec3 n = normalize(cross(dFdx(p), dFdy(p)));
+      float d = abs(dot(n, normalize(vec3(-0.4, 0.6, 0.7))));
+      material.diffuse = material.diffuse * (0.35 + 0.65 * d);
+    }`
+});
+const style = new Cesium.Cesium3DTileStyle({
+  color: { conditions: [
+    ["${struct_type} === 'bridge'", "color('#E8A33D')"],
+    ["${struct_type} === 'culvert'", "color('#D6453D')"],
+    ["${struct_type} === 'crossing_fill'", "color('#3D7BD6', 0.45)"],
+    ["true", "color('#D9D9D9')"]] }
+});
+
+async function waitLoaded(ts) {
+  for (let i = 0; i < 1200; i++) {
+    scene.render();
+    if (ts.tilesLoaded) { scene.render(); return true; }
+    await new Promise(r => setTimeout(r, 25));
+  }
+  return false;
+}
+
+function contentsOf(c, out) {
+  if (!c) return out;
+  if (c.innerContents) c.innerContents.forEach(x => contentsOf(x, out)); else out.push(c);
+  return out;
+}
+
+window.runCheck = async (job, opts = {}) => {
+  const out = { patch: job.patch, route: job.route, errors: [] };
+  if (current) { scene.primitives.remove(current); current = null; }
+  const t0 = performance.now();
+  let ts;
+  try {
+    ts = await Cesium.Cesium3DTileset.fromUrl(job.url, { maximumScreenSpaceError: 1 });
+  } catch (e) { out.loaded = false; out.errors.push("fromUrl: " + e); return out; }
+  ts.tileFailed.addEventListener(e => out.errors.push("tileFailed: " + e.message));
+  ts.style = style;
+  ts.customShader = shade;
+  scene.primitives.add(ts);
+  current = ts;
+  const bs = ts.boundingSphere;
+  viewer.camera.viewBoundingSphere(bs, new Cesium.HeadingPitchRange(Cesium.Math.toRadians(opts.heading || 20),
+    Cesium.Math.toRadians(opts.pitch || -55), opts.rangeM || bs.radius * 1.6));
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+  out.loaded = await waitLoaded(ts);
+  out.load_ms = performance.now() - t0;
+  // tileset metadata (3D Tiles 1.1), read through the Cesium API
+  out.tileset_metadata = {};
+  try {
+    let md = ts.metadata;                                   // TilesetMetadata (CesiumJS 1.1xx)
+    if (md && !md.getPropertyIds && md.tileset) md = md.tileset;
+    if (!md && ts.metadataExtension) md = ts.metadataExtension.tileset;
+    if (md && md.getPropertyIds) md.getPropertyIds().forEach(k => out.tileset_metadata[k] = md.getProperty(k));
+  } catch (e) { out.errors.push("metadata: " + e); }
+  // structure features and their properties, read through the Cesium API
+  const feats = {};
+  const contents = contentsOf(ts.root.content, []);
+  out.n_contents = contents.length;
+  for (const c of contents) {
+    for (let i = 0; i < c.featuresLength; i++) {
+      const f = c.getFeature(i);
+      const o = {};
+      f.getPropertyIds().forEach(k => { o[k] = f.getProperty(k); });
+      feats[o.struct_id || ("feature_" + i)] = o;
+    }
+  }
+  out.features = feats;
+  // heights as CesiumJS sees them (top surface, from above)
+  const t1 = performance.now();
+  const carto = job.samples.map(s => Cesium.Cartographic.fromDegrees(s.lon, s.lat));
+  try {
+    const res = await scene.sampleHeightMostDetailed(carto);
+    out.heights = res.map(c => (c && c.height !== undefined) ? c.height : null);
+  } catch (e) { out.errors.push("sampleHeight: " + e); out.heights = []; }
+  out.sample_ms = performance.now() - t1;
+  scene.render();
+  return out;
+};
+window.cesiumVersion = Cesium.VERSION;
+</script>
+</body>
+</html>

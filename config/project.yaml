@@ -1,0 +1,95 @@
+# Tier 1 hydro digital twin - central configuration (Paper 1)
+# Edit paths for your KAU HPC account before running anything.
+
+paths:
+  root: /path/to/tier1_hydro_twin          # code
+  data: /path/to/data/tier1_hydro_twin     # large data (LiDAR, patches); change if quota differs
+  raw_ahn4: ${data}/raw/ahn4
+  raw_3dep: ${data}/raw/3dep
+  patches: ${data}/pointcept/hydro_struct          # Pointcept DefaultDataset root
+  outputs: ${data}/outputs
+
+# ---------------------------------------------------------------- study areas
+# Start small: 2 AHN4 sub-tiles + 2 3DEP boxes for the pilot, then grow to 4-6 catchments.
+# Pick areas with many road-stream crossings (rural polders / small valleys).
+study_areas:
+  ahn4:
+    crs: "EPSG:7415"            # RD New + NAP height (compound) - AHN delivery CRS
+    subtiles: []                 # e.g. ["25BZ1_03", "25BZ1_04"]  (GeoTiles 1 x 1.25 km sub-tiles)
+    url_template: "https://geotiles.citg.tudelft.nl/AHN4_T/{tile}.LAZ"
+  3dep:
+    ept_template: "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/{project}/ept.json"
+    boxes: []                    # e.g. [{name: "ia_pilot", project: "IA_FullState", lonlat: [-93.70, 41.95, -93.66, 41.98], utm: "EPSG:26915"}]
+
+# ---------------------------------------------------------------- labels
+# Target classes for segmentation (Pointcept 'segment' ids). -1 = ignore.
+classes: [ground, water_channel, bridge_deck, culvert_opening, embankment, building, vegetation, other]
+
+# Source LAS class -> target class. VERIFY with scripts/inspect_classes.py on real tiles first.
+class_maps:
+  asprs_3dep:            # ASPRS LAS 1.4 standard classes used by 3DEP
+    2: ground
+    9: water_channel
+    17: bridge_deck
+    6: building
+    3: vegetation
+    4: vegetation
+    5: vegetation
+    1: other
+    7: -1                # low noise
+    18: -1               # high noise
+  ahn4:                  # AHN uses its own reduced set; 26 is believed to be civil structures
+    2: ground            # (bridges etc.) -> CHECK the tile summary / histogram before training
+    9: water_channel
+    6: building
+    26: bridge_deck
+    14: other            # high-voltage lines (seen in 38AZ2_12, 0.1%)
+    1: other             # AHN4 class 1 = unclassified INCLUDING all vegetation
+# culvert_opening and embankment are not in any national classification:
+# they come from weak labels (OSM culverts + road layers) refined by hand - see make_patches.py
+
+patches:
+  size_m: 100.0          # square patch around each crossing
+  min_points: 50000
+  split: {train: 0.7, val: 0.15, test: 0.15}
+  split_by: region       # region-held-out test (RQ1: unseen region)
+  min_spacing_m: 50.0    # skip crossings closer than this to a patch already made (near-duplicates)
+
+# weak labels (see make_patches.weak_labels). Heights are relative to the local FIELD level and DITCH depth.
+weak_labels:
+  culvert_radius_m: 3.0            # around each end of an OSM culvert line
+  culvert_min_below_field_m: 0.05  # ditch points must be lower than field - max(this, half the ditch depth)
+  fill_buffer_m: 3.0               # crossing fill: ground this close to the culvert line ...
+  fill_max_road_dist_m: 6.0        # ... and this close to a road centre line ...
+  fill_above_water_m: 0.1          # ... and above the ditch water level by this much
+  embankment_max_dist_m: 12.0      # raised road body: ground this close to a road ...
+  embankment_above_field_m: 0.5    # ... and this much above the field (peat polder roads are ~0-0.2 m: no label)
+  field_min_road_dist_m: 15.0      # field level = median ground height this far from roads
+
+# ---------------------------------------------------------------- hydrology tolerances
+tolerances:
+  position_cm: 5.0
+  invert_cm: 5.0
+  opening_height_cm: 5.0
+  extra_head_pass_m: 0.10      # connectivity test: < 10 cm extra upstream head = passes
+
+# ---------------------------------------------------------------- phase 2 (DEM + hydro-conditioning)
+phase2:
+  dem_res_m: 0.5                 # same cell size as the official AHN DTM
+  culvert_invert_radius_m: 3.0   # culvert-opening points this close to a culvert end give its invert
+  burn_halfwidth_m: 0.75         # channel burned along the culvert line (+/- this distance)
+  burn_extend_m: 2.0             # burn this far beyond each culvert end, into the ditch
+  test_offset_m: 1.5             # connectivity test points: this far outside each culvert end ...
+  snap_radius_m: 2.5             # ... moved to the lowest cell within this radius (into the water)
+  bridge_search_m: 8.0           # deck points this close to an OSM bridge line belong to it
+  bridge_extra_m: 3.0            # bridge test points: deck half-width + this, on both sides
+  align_radius_m: 3.0            # 'aligned' burn: culvert ends move to the lowest cell within this radius
+  bridge_channel_halfwidth_m: 1.0  # open channel cut under bridge decks (+/- this distance)
+
+# ---------------------------------------------------------------- translation
+translate:
+  routes: [A_naive, C_hydro_aware]   # B_standard is produced with external tools (see README)
+  vertical_datum:
+    source: orthometric               # AHN: NAP, 3DEP: NAVD88 / geoid-based
+    target_3dtiles: ellipsoidal_wgs84 # 3D Tiles / Cesium expect ellipsoidal heights
+    require_best_transform: true      # fail loudly if the geoid grid is missing (never silent)

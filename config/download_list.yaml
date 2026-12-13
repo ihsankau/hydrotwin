@@ -1,0 +1,31 @@
+# What to download. Edit this list, then run the downloader (see README "Downloading data").
+# Running it again is always safe: finished items are skipped, half-finished files continue.
+
+ahn4:
+  # GeoTiles AHN4 sub-tiles (1 x 1.25 km). Pick them on https://geotiles.citg.tudelft.nl
+  # Start with 2 for the pilot; add more later and simply run the downloader again.
+  tiles: []                 # e.g. ["07FN2_11", "07FN2_12"]
+  horizontal_crs: "EPSG:28992"   # RD New (used if the LAZ header has no CRS)
+  osm: true                 # also fetch OSM crossings/culverts/roads for each finished tile
+
+3dep:
+  # Boxes are cut into cells so a dropped connection only repeats one cell.
+  # project = EPT folder name from https://usgs.entwine.io  (exact spelling matters)
+  boxes: []
+  # - name: us_pilot
+  #   project: "USGS_LPC_XX_Example_2019"
+  #   lonlat: [-93.700, 41.950, -93.670, 41.975]    # W S E N
+  #   utm: "EPSG:26915"
+  #   cell_m: 1000
+  #   osm: true
+
+settings:
+  min_free_gb: 100          # stop downloading if /ddn free space falls below this
+  chunk_mb: 8               # write block size
+  connect_timeout_s: 30
+  read_timeout_s: 120       # no data for this long = treat as dropped and resume
+  retry_wait_s: 60          # wait after a failed item (doubles each attempt, max 30 min)
+  round_wait_s: 600         # wait between full rounds in --until-done mode
+  max_attempts_per_item: 30
+  pdal_timeout_s: 5400      # one 3DEP cell must finish within this time
+  verify: header            # header = size + LAZ header check; full = also decompress every point

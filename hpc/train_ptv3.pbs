@@ -1,0 +1,25 @@
+#!/bin/bash
+# Point Transformer V3 training with Pointcept on the A100 queue.
+# GPU comes from the queue (no ngpus in select - KAU rule).
+#   qsub hpc/train_ptv3.pbs
+#PBS -N ptv3_hydro
+#PBS -q A100
+#PBS -l select=1:ncpus=32:mem=64GB
+#PBS -l walltime=120:00:00
+#PBS -j oe
+#PBS -o /path/to/tier1_hydro_twin/logs/
+
+set -eo pipefail
+mkdir -p /path/to/tier1_hydro_twin/logs
+source /app/utils/anaconda3-2024.02/etc/profile.d/conda.sh
+conda activate pointcept                       # created by scripts/setup_pointcept.sh
+export PYTHONNOUSERSITE=1                      # ignore packages in ~/.local (they shadow the env)
+export WANDB_MODE=disabled                     # no internet on compute nodes
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # less memory fragmentation
+cd /path/to/Pointcept
+export PYTHONPATH="$PWD:/path/to/tier1_hydro_twin/hpc/stubs:${PYTHONPATH:-}"
+python -c "import torch,sys; assert torch.cuda.is_available(), 'No CUDA GPU'; print(torch.cuda.get_device_name(0))"
+python tools/train.py \
+  --config-file configs/hydro_struct/semseg-pt-v3m1-hydro.py \
+  --num-gpus 1 \
+  --options save_path=exp/hydro_struct/ptv3_seed42 seed=42

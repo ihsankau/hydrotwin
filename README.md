@@ -1,9 +1,5 @@
 # HydroTwin: hidden hydraulic structures in LiDAR-derived digital twins
 
-[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25165470.svg)](https://doi.org/10.5281/zenodo.25165470)
-[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25165842.svg)](https://doi.org/10.5281/zenodo.25165842)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
 Code for the paper:
 
 > Safi, I. U. H., Shoeb, M., & Haiderzai, M. D. (2026). *Hidden hydraulic structures in LiDAR-derived digital twins: detecting, conditioning and preserving culverts and bridges across interoperable 3D formats.* Submitted to *Environmental Modelling & Software*.
@@ -18,8 +14,7 @@ LiDAR terrain models. This repository contains the full, automatic pipeline used
 5. **Automatic export** of every twin to 3D Tiles 1.1, glTF 2.0, OpenUSD, FBX and OBJ by a naive and a hydro-aware route, with read-back by independent tools, official validators and **nine interoperability checks**, including whether water still flows after conversion (RQ3).
 6. **In-engine check in CesiumJS** (headless Chrome) and **hydro-aware adaptive simplification** for real-time platforms.
 
-- **Software** (this repository, release v1.0.0): [https://doi.org/10.5281/zenodo.25165470](https://doi.org/10.5281/zenodo.25165470). All versions: [10.5281/zenodo.25165469](https://doi.org/10.5281/zenodo.25165469).
-- **Data** (DEMs, structure files, result tables): [https://doi.org/10.5281/zenodo.25165842](https://doi.org/10.5281/zenodo.25165842).
+The data (DEMs, structure files, result tables) are archived on Zenodo as the record **HydroTwin data**, and each GitHub release of this software is archived on Zenodo with its own DOI. Both DOIs are given in the paper's *Software and data availability* section.
 
 ---
 
@@ -101,7 +96,7 @@ patch_meta/<split>/<patch>/meta.json       patch origin, size, region
 
 ## How to cite
 
-Please cite the paper, the software (https://doi.org/10.5281/zenodo.25165470) and, where you use the data, the dataset (https://doi.org/10.5281/zenodo.25165842). GitHub's "Cite this repository" button gives the software citation.
+Please cite the paper and the software (see `CITATION.cff`, or use "Cite this repository" on GitHub).
 
 ## Licence
 

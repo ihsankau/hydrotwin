@@ -1,0 +1,55 @@
+{
+  "_about": "Tier 1 immersive digital twin platforms for Paper 1. Each entry says how the platform stores what matters for hydrology, and how the real round-trip test reads it back.",
+  "platforms": {
+    "cesiumjs_3dtiles": {
+      "label": "CesiumJS + 3D Tiles 1.1 (reference; also Bentley iTwin ecosystem)",
+      "format": "3D Tiles 1.1 (glTF content)",
+      "height_reference": "ellipsoidal (WGS84)",
+      "large_offset": "tile transform (float64)",
+      "vertex_precision": "float32",
+      "attributes": "EXT_mesh_features + EXT_structural_metadata",
+      "readback": "headless CesiumJS script (phase 2); file-level reader now",
+      "cost": "free, open source"
+    },
+    "arcgis_i3s": {
+      "label": "ArcGIS I3S scene layer",
+      "format": "I3S (SLPK) via @loaders.gl/tile-converter from 3D Tiles",
+      "height_reference": "depends on layer; converter handles gravity models - test explicitly",
+      "large_offset": "node OBB / layer CRS",
+      "vertex_precision": "float32 (relative to node)",
+      "attributes": "I3S attribute storage",
+      "readback": "loaders.gl I3SLoader in Node (phase 2)",
+      "cost": "free, open source"
+    },
+    "unity_cesium": {
+      "label": "Unity + Cesium for Unity",
+      "format": "3D Tiles streamed by Cesium Native",
+      "height_reference": "ellipsoidal (WGS84 globe)",
+      "large_offset": "CesiumGeoreference (double)",
+      "vertex_precision": "float32 mesh",
+      "attributes": "CesiumModelMetadata / property tables (runtime query)",
+      "readback": "C# editor script on workstation (phase 3)",
+      "cost": "free, Apache 2.0"
+    },
+    "unreal_cesium": {
+      "label": "Unreal Engine 5 + Cesium for Unreal",
+      "format": "3D Tiles streamed by Cesium Native",
+      "height_reference": "ellipsoidal (WGS84 globe)",
+      "large_offset": "CesiumGeoreference + UE5 Large World Coordinates",
+      "vertex_precision": "float32 mesh, cm units",
+      "attributes": "Cesium metadata components",
+      "readback": "Unreal Python script on workstation (phase 3)",
+      "cost": "free plugin"
+    },
+    "omniverse_openusd": {
+      "label": "NVIDIA Omniverse / OpenUSD",
+      "format": "USD (.usda/.usdc)",
+      "height_reference": "none built in - must be declared (customData)",
+      "large_offset": "double-precision xformOp:translate",
+      "vertex_precision": "float3 points",
+      "attributes": "custom attributes on prims",
+      "readback": "usd-core (Python) now; Omniverse viewer for figures",
+      "cost": "usd-core free"
+    }
+  }
+}
